@@ -1,0 +1,40 @@
+const SUPABASE_URL = "https://eujsocnmemvscanylnyr.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV1anNvY25tZW12c2NhbnlsbnlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1NTEwOTUsImV4cCI6MjA5NTEyNzA5NX0._PfIt0R3zJsDsVS9GTh0vX2DjsfRBAPrxwbWU2p9-4E";
+
+// create client ONCE per file
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+async function submitOrder() {
+  const name = document.getElementById("name").value.trim();
+  const item = document.getElementById("item").value;
+  const quantity = document.getElementById("quantity").value;
+  const message = document.getElementById("message");
+
+  if (!name || !item || !quantity) {
+    message.innerText = "❌ Please fill all fields";
+    return;
+  }
+
+  message.innerText = "Placing order...";
+
+  const { data, error } = await supabase
+    .from("orders")
+    .insert([
+      {
+        customer_name: name,
+        product: item,
+        quantity: Number(quantity)
+      }
+    ]);
+
+  if (error) {
+    console.error("Supabase error:", error);
+    message.innerText = "❌ Failed to place order";
+    return;
+  }
+
+  message.innerText = "✅ Order placed successfully!";
+}
